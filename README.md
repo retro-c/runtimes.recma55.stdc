@@ -207,8 +207,8 @@ reveal the system time.
 By command line option (see section 4), the security level may be set to
 *INSECURE*.
 
-This will have the same effect than security level *LOW*. As no insecure
-operations are ever executed, no warnings or confirmations will occur.
+This has the same effect as security level *LOW*. As no insecure operations are
+ever executed, no warnings or confirmations will occur.
 
 
 ## 6. References

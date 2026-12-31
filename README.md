@@ -194,9 +194,9 @@ security risk:
 
 A pseudo-random number generator (PRNG) is provided by the function `RND` and
 the statement `RANDOMIZE`. This feature is implemented by the Standard C
-functions `rand()` respective `srand()`, using the current time provided by the
-function `time()` as seed or, if this function call fails, a seed provided by
-user input.
+functions `rand()` respectively `srand()`, using the current time provided by
+the function `time()` as seed or, if this function call fails, a seed provided
+by user input.
 
 These functions are not cryptographically secure. The user must not rely on the
 randomness of the output and consider that the generated random numbers may

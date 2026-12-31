@@ -11,9 +11,9 @@
  *
  *  Source File
  *
- *  Repository:    <http://source.retro-c.net/comp.stdc.recma55>
+ *  Repository:    <http://source.retro-c.net/runtimes.recma55.stdc>
  *  File:          /src/recma55.c//
- *  Version:       01.02.00
+ *  Version:       01.03.00
  *  Environments:  C90 [ TCC ], ASCII-CP
  *  Compliance:    Retro-Frame 1.1
  *  License:       MIT
@@ -126,9 +126,15 @@
 
 
 #define RECMA55_COPYRIGHT                 "Copyright (c) 2026 Ingo Boehmer <ingo@retro-leisure.net>"
-#define RECMA55_VERSION                   "1.2.0"
+#define RECMA55_VERSION                   "1.3.0"
 
 #define RECMA55_INPUT_PROMPT              "? "
+
+#if defined (RECMA55_OPTION_PREFIX_SLASH)
+#define RECMA55_OPTION_PREFIX             '/'
+#else
+#define RECMA55_OPTION_PREFIX             '-'
+#endif
 
 #define RECMA55_INPUT_BUF_LEN             15
 
@@ -154,6 +160,8 @@
 
 #define RECMA55_NUM_IS_NEG(X)             (((X) < 0.0) ? 1 : 0)
 
+#define RECMA55_SET_SECURITY(X)           if (security < (X)) security = (X)
+
 
 /*****************************************************************************************
  *
@@ -171,6 +179,15 @@ typedef double RECMA55_NUM;  /* ECMA-55 compliant numeric type (see ECMA-55 chap
 typedef unsigned int RECMA55_UINT;  /* general, internally used unsigned integer (e.g. to represent line numbers) */
 
 typedef int RECMA55_BOOL;  /* C90 does not provide type _Bool */
+
+
+typedef enum RECMA55_SECURITY {
+	RECMA55_SECURITY_DEFAULT,
+	RECMA55_SECURITY_INSECURE,
+	RECMA55_SECURITY_LOW,
+	RECMA55_SECURITY_MEDIUM,
+	RECMA55_SECURITY_HIGH
+} RECMA55_SECURITY;
 
 
 typedef enum RECMA55_STATE {
@@ -729,7 +746,7 @@ static RECMA55_NUM L_ExprOpInv(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg1, R
 		
 		if (fabs(arg2) <= RECMA55_NUM_EPSILON)
 		{
-			return RECMA55_NUM_IS_NEG(arg2) ? 0.0 : RECMA55_NUM_INFINITY;
+			return (RECMA55_NUM)(RECMA55_NUM_IS_NEG(arg2) ? 0.0 : RECMA55_NUM_INFINITY);
 		}
 		
 		return (RECMA55_NUM)exp(log(arg1) * arg2);
@@ -4975,11 +4992,11 @@ static RECMA55_BOOL L_Load(struct RECMA55_PREPARE_CTX *pPrepareCtx, FILE *pFile,
 	if (ctx.fPRNG && !fSecurityLow)
 	{
 		fprintf(stderr, "\nSECURITY ALERT:\n\n");
-		fprintf(stderr, "This program uses the insecure built-in pseudo-random number generator\n");
-		fprintf(stderr, "(function RND and/or statement RANDOMIZE). You may use the command line\n");
-		fprintf(stderr, "option \'-SECURITY=LOW\' to run the program anyway but do not rely on the\n");
-		fprintf(stderr, "randomness of the output and consider that the generated random numbers\n");
-		fprintf(stderr, "may reveal the system time.\n");
+		fprintf(stderr, "This program uses a weak built-in pseudo-random number generator (function\n");
+		fprintf(stderr, "RND respectively statement RANDOMIZE). You may use the command line option\n");
+		fprintf(stderr, "\'-SECURITY=LOW\' to run the program anyway but do not rely on the randomness\n");
+		fprintf(stderr, "of the output and consider that the generated random numbers may reveal the\n");
+		fprintf(stderr, "system time.\n");
 		
 		return 0;
 	}
@@ -5124,57 +5141,96 @@ static RECMA55_BOOL L_Run(struct RECMA55_RUN_CTX *pCtx)
 int main(int argc, char *argv[])
 {
 	struct RECMA55_RUN_CTX ctx;
-	RECMA55_BOOL fSecurityLow;
+	const char *sArg;
+	int exitCode;
+	int argi;
+	RECMA55_SECURITY security;
 	RECMA55_BOOL fNoBanner;
 	RECMA55_BOOL fInfo;
 	RECMA55_BOOL fLicense;
-	RECMA55_BOOL fNoArg;
-	int exitCode;
-	int argi;
+	RECMA55_BOOL fInputFile;
 
 	L_Init(&ctx);
 	
-	fSecurityLow = 0;
+	security = RECMA55_SECURITY_DEFAULT;
 	fNoBanner = 0;
 	fInfo = 0;
 	fLicense = 0;
-	fNoArg = 0;
+	fInputFile = 0;
 	exitCode = EXIT_FAILURE;
 	argi = 1;
 	
-	while ((argi < argc) && !fNoArg)
+	while ((argi < argc) && !fInputFile)
 	{
-		if (L_StrCmp(argv[argi], "-SECURITY=LOW") || L_StrCmp(argv[argi], "-SECURITY:LOW"))
+		sArg = argv[argi];
+		
+		if (sArg[0] != RECMA55_OPTION_PREFIX)
 		{
-			fSecurityLow = 1;
+			fInputFile = 1;
 		}
-		else if (L_StrCmp(argv[argi], "-FULLCHAR"))
+		else if ((sArg[1] == RECMA55_OPTION_PREFIX) && (sArg[2] == '\0'))
+		{
+			if (++argi < argc)
+			{
+				fInputFile = 1;
+			}
+		}
+		else if (L_StrCmp(&sArg[1], "SECURITY=INSECURE") || L_StrCmp(argv[argi], "SECURITY:INSECURE"))
+		{
+			RECMA55_SET_SECURITY(RECMA55_SECURITY_INSECURE);
+			++argi;
+		}
+		else if (L_StrCmp(&sArg[1], "SECURITY=LOW") || L_StrCmp(argv[argi], "SECURITY:LOW"))
+		{
+			RECMA55_SET_SECURITY(RECMA55_SECURITY_LOW);
+			++argi;
+		}
+		else if (L_StrCmp(&sArg[1], "SECURITY=MEDIUM") || L_StrCmp(argv[argi], "SECURITY:MEDIUM"))
+		{
+			RECMA55_SET_SECURITY(RECMA55_SECURITY_MEDIUM);
+			++argi;
+		}
+		else if (L_StrCmp(&sArg[1], "SECURITY=HIGH") || L_StrCmp(argv[argi], "SECURITY:HIGH"))
+		{
+			RECMA55_SET_SECURITY(RECMA55_SECURITY_HIGH);
+			++argi;
+		}
+		else if (L_StrCmp(&sArg[1], "FULLCHAR"))
 		{
 			ctx.fFullChar = 1;
+			++argi;
 		}
-		else if (L_StrCmp(argv[argi], "-BATCH"))
+		else if (L_StrCmp(&sArg[1], "BATCH"))
 		{
 			ctx.fBatchMode = 1;
+			++argi;
 		}
-		else if (L_StrCmp(argv[argi], "-NOBANNER"))
+		else if (L_StrCmp(&sArg[1], "NOBANNER"))
 		{
 			fNoBanner = 1;
 			ctx.fOutput = 1;
+			++argi;
 		}
-		else if (L_StrCmp(argv[argi], "-INFO"))
+		else if (L_StrCmp(&sArg[1], "INFO"))
 		{
 			fInfo = 1;
+			++argi;
 		}
-		else if (L_StrCmp(argv[argi], "-LICENSE"))
+		else if (L_StrCmp(&sArg[1], "LICENSE"))
 		{
 			fLicense = 1;
+			++argi;
 		}
 		else
 		{
-			fNoArg = 1;
+			fInputFile = 1;
+			argc = argi + 2;  /* this will result in an "invalid argument(s)" error later */
 		}
-		
-		++argi;
+	}
+	
+	if (security == RECMA55_SECURITY_DEFAULT)
+	{
+		security = RECMA55_SECURITY_MEDIUM;  /* default security level */
 	}
 	
 	if (!fNoBanner)
@@ -5209,7 +5265,7 @@ int main(int argc, char *argv[])
 		printf("LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n");
 		printf("OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n");
 		printf("SOFTWARE.\n\n");
-		printf("Source: <http://source.retro-c.net/comp.stdc.recma55>\n");
+		printf("Source: <http://source.retro-c.net/runtimes.recma55.stdc>\n");
 	}
 	
 	if (fInfo)
@@ -5221,30 +5277,39 @@ int main(int argc, char *argv[])
 		printf("Infinity: %E\n", (double)RECMA55_NUM_INFINITY);
 	}
 	
-	if ((argc <= 1) || (argi != argc))
+	if ((argc <= 1) || (fInputFile && (argi + 1 != argc)))
 	{
-		if (fNoArg)
+		if (fInputFile && (argi + 1 != argc))
 		{
-			L_GenericErrorMsg("Invalid argument");
+			L_GenericErrorMsg("Invalid argument(s)");
 		}
 		
 		printf("\nUsage:\n\n");
-		printf("  RECMA55 [ <option> ]* [ <input-file> ]\n");
+		printf("  RECMA55 [ <option> ]* [ %c%c ] [ <input-file> ]\n", RECMA55_OPTION_PREFIX, RECMA55_OPTION_PREFIX);
 		printf("\nOptions:\n\n");
-		printf("  -SECURITY=LOW  Allow usage of insecure statements and functions\n");
-		printf("  -FULLCHAR      Allow usage of full character set\n");
-		printf("  -BATCH         Batch processing (non-interactive mode)\n");
-		printf("  -NOBANNER      Inhibit output of the banner at program start\n");
-		printf("  -INFO          Output floating point number characteristics\n");
-		printf("  -LICENSE       Output license text\n");
+		printf("  %cSECURITY=<level>  Set security level (see below, default is MEDIUM)\n", RECMA55_OPTION_PREFIX);
+		printf("  %cFULLCHAR          Allow usage of full character set\n", RECMA55_OPTION_PREFIX);
+		printf("  %cBATCH             Batch processing (non-interactive mode)\n", RECMA55_OPTION_PREFIX);
+		printf("  %cNOBANNER          Inhibit output of the banner at program start\n", RECMA55_OPTION_PREFIX);
+		printf("  %cINFO              Output floating point number characteristics\n", RECMA55_OPTION_PREFIX);
+		printf("  %cLICENSE           Output license text\n", RECMA55_OPTION_PREFIX);
+		printf("\nSecurity levels:\n\n");
+		printf("  HIGH               Not supported (program will fail if set)\n");
+		printf("  MEDIUM             Weak statements and functions are not available\n");
+		printf("  LOW                Allow usage of weak statements and functions\n");
+		printf("  INSECURE           Allow usage of weak statements and functions\n");
 		printf("\nArguments:\n\n");
-		printf("  <input-file>   ECMA-55 compliant Minimal BASIC program\n");
+		printf("  <input-file>       ECMA-55 compliant Minimal BASIC program\n");
 	}
-	else if (fNoArg)
+	else if (security == RECMA55_SECURITY_HIGH)
+	{
+		L_GenericErrorMsg("Security level HIGH is not supported");
+	}
+	else if (fInputFile)
 	{
 		if (L_PrepareCtx(&ctx))
 		{
-			if (L_Prepare(&ctx, argv[argc - 1], fSecurityLow))
+			if (L_Prepare(&ctx, argv[argi], (security <= RECMA55_SECURITY_LOW) ? 1 : 0 ))
 			{
 				if (L_Run(&ctx))
 				{

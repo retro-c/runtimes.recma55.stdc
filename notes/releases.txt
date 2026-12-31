@@ -21,6 +21,13 @@ Relase history
   now support debug and release targets; "-INFO" option added; floating point
   overflow checks added; bugfixes (see below).
 
+2026-12-31 : 01.03.00 : Ingo
+
+  Repository renamed to runtimes.recma55.stdc; all security levels recognized
+  now by command line options; option prefixes handling adopted (define
+  RECMA55_OPTION_PREFIX_SLASH to use '/' rather than '-' as the option prefix;
+  changes including minor corrections in README.md.
+
 
 Bufixes in release 01.02
 -------------------------------------------------------------------------------

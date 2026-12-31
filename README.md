@@ -177,7 +177,8 @@ by command line option (see section 4), the program execution will fail.
 ### Security level *MEDIUM*
 
 By default, RECMA55 runs on security level *MEDIUM* (i.e. security has been
-taken into account is not explicitly considered strong by current standards).
+taken into account but is not explicitly considered strong by current
+standards).
 
 As a consequence, the function `RND` and the statement `RANDOMIZE` are not
 available. If one of these appears during load of a BASIC program, the load

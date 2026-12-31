@@ -1,8 +1,8 @@
 # Retro ECMA-55-compliant Minimal BASIC Interpreter
 
 **Endeavor: Retro-C**  
-**Repository: \<[http://source.retro-c.net/comp.stdc.recma55](http://source.retro-c.net/comp.stdc.recma55)\>**  
-**Version: 1.2.0**  
+**Repository: \<[http://source.retro-c.net/runtimes.recma55.stdc](http://source.retro-c.net/runtimes.recma55.stdc)\>**  
+**Version: 1.3.0**  
 **Environments: C90 [ TCC ], ASCII-CP**  
 **Compliance: Retro-Frame 1.1**  
 **License: MIT (see `LICENSE`)**  
@@ -47,20 +47,20 @@ The build of an executable from the source requires control files (e.g. build,
 project and/or configuration files) depending on your development environment.
 
 You may, of course, create your own control files and include the source file
-from `src/` in order to build an executable. However, there are some control
-files for selected development environments provided in `build/`.
+from `/src/` in order to build an executable. However, there are some control
+files for selected development environments provided in `/build/`.
 
 ### GCC / GNU make
 
 If you have the GNU Compiler Collection (GCC) and the GNU make utility
-installed, change to the directory `build/gcc/` and run the make utility (i.e.
-by typing `make`) in order to process the file `build/gcc/Makefile`.
+installed, change to the directory `/build/gcc/` and run the make utility (i.e.
+by typing `make`) in order to process the file `/build/gcc/Makefile`.
 
 The following targets may be passed as an argument to `make`:
 
-* `debug` will build a debug version stored in `build/gcc/debug/`.
+* `debug` will build a debug version stored in `/build/gcc/debug/`.
 
-* `release` will build a release version stored in `build/gcc/release/`.
+* `release` will build a release version stored in `/build/gcc/release/`.
 
 * `clean` will delete all existing build files.
 
@@ -70,10 +70,10 @@ will be built.
 ### Visual Studio
 
 If you have Visual Studio installed, you may simply open one of the provided
-solution files (`build/Visual Studio <version>/recma55.sln` respective
-`build/Visual Studio <version>/recma55.slnx`). Each solution file is implicitly
-linked to a Visual Studio project file (`recma55.vcxproj`). Unfortunately, this
-file depends on two local prerequisites:
+solution files (`/build/Visual Studio <version>/recma55.sln` respectively
+`/build/Visual Studio <version>/recma55.slnx`). Each solution file is
+implicitly linked to a Visual Studio project file (`recma55.vcxproj`).
+Unfortunately, this file depends on two local prerequisites:
 
 * Windows SDK and
 * Platform toolset
@@ -95,7 +95,7 @@ version which is offered.
 ### Visual Studio / Visual C++ 6
 
 If you are using Visual Studio 6 respectively Visual C++ 6, you may open the
-workspace file `build/Visual Studio 6/recma55.dsw`.
+workspace file `/build/Visual Studio 6/recma55.dsw`.
 
 ### Turbo C
 
@@ -106,23 +106,26 @@ the sub-directory `LIB` and that the startup code file C0H.OBJ is located
 either in the directory itself or the sub-directory `LIB` (this should always
 be given after installation).
 
-Change to the directory `build/TC/` and run the batch file `BUILD.BAT` passing
+Change to the directory `/build/TC/` and run the batch file `BUILD.BAT` passing
 the Turbo C directory (see above) as the one and only argument (for example
 `BUILD C:\TC\`).
 
-Two executables are created: a debug version stored in `build/TC/DEBUG/` and
-a release version stored in `build/TC/RELEASE/`.
+Two executables are created: a debug version stored in `/build/TC/DEBUG/` and
+a release version stored in `/build/TC/RELEASE/`.
 
 
 ## 3. Optional compile macros
 
-The following macro will be recognized at compile-time and may be used to
+The following macros will be recognized at compile-time and may be used to
 control the desired output:
 
 * `RECMA55_FLOAT` instructs to use the type `float` rather than `double` for
   the floating point numbers. Note that in either case, the standard functions
   from the `math.h` library are used which always use the `double` type (i.e.
   type conversion will take place here if `float` is used).
+
+* `RECMA55_OPTION_PREFIX_SLASH` instructs to use a slash or solidus '/' rather
+  than a dash or hyphen-minus '-' as a command line option prefix.
 
 Usually, such a macro can be defined using the compiler argument `-D<macro>`.
 
@@ -131,7 +134,7 @@ Usually, such a macro can be defined using the compiler argument `-D<macro>`.
 
 After build, run RECMA55 from the command line:
 
-`RECMA55 [ <option> ]* [ <input-file> ]`
+`RECMA55 [ <option> ]* [ -- ] [ <input-file> ]`
 
 Arguments
 
@@ -139,15 +142,21 @@ Arguments
 
 Options
 
-* `-SECURITY=LOW` sets the security level to low, which allows the usage of
-  insecure statements and functions (see section 5).
+* `-SECURITY=<level>` sets the security level to HIGH, MEDIUM, LOW or INSECURE
+  (see section 5, default is MEDIUM). If multiple security options are given,
+  the highest level is chosen.
+
 * `-FULLCHAR` allows usage of the full native character set. Note that when a
   string is entered on an `INPUT` statement, it may be necessary to enclose the
   string in double-quotes.
+
 * `-BATCH` enables batch processing (non-interactive mode), which suppresses
   the prompt on input and immediately fails on invalid input.
+
 * `-NOBANNER` inhibits output of the banner at program start.
+
 * `-INFO` outputs floating point number characteristics.
+
 * `-LICENSE` outputs license text.
 
 The options are not case sensitive.
@@ -158,20 +167,26 @@ The options are not case sensitive.
 See the **Retro-Frame Common Documentation** guidelines for general security
 aspects of retro programming and a specification of the security levels.
 
-### Security level *medium*
+### Security level *HIGH*
 
-By default, RECMA55 has security level *medium* (i.e. security has been
-considered but not explicitly verified and the software has no known or
-intentional flaws).
+The security level *HIGH* would require that security is explicitly considered
+strong by current standards. As this is not the case for the current version
+of RECMA55, this security level is not supported. Thus, if explicitly selected
+by command line option (see section 4), the program execution will fail.
+
+### Security level *MEDIUM*
+
+By default, RECMA55 runs on security level *MEDIUM* (i.e. security has been
+taken into account is not explicitly considered strong by current standards).
 
 As a consequence, the function `RND` and the statement `RANDOMIZE` are not
 available. If one of these appears during load of a BASIC program, the load
 continues but the program is not executed (a security alert is printed
 instead).
 
-### Security level *low*
+### Security level *LOW*
 
-By command line option (see section 3), the security level can be set to *low*.
+By command line option (see section 4), the security level can be may to *LOW*.
 
 In this case, all functions and statements according to the ECMA-55 Minimal
 BASIC standard are executed but you should be aware of the following potential
@@ -187,26 +202,34 @@ These functions are not cryptographically secure. The user must not rely on the
 randomness of the output and consider that the generated random numbers may
 reveal the system time.
 
+### Security level *INSECURE*
+
+By command line option (see section 4), the security level may be set to
+*INSECURE*.
+
+This will have the same effect than security level *LOW*. As no insecure
+operations are ever executed, no warnings or confirmations will occur.
+
 
 ## 6. References
 
 ### ECMA-55 Minimal BASIC
 
-ECMA-55 Minimal BASIC standard (withdrawn), European Computer Manufacturers
-Association, January 1978, see
+European Computer Manufacturers Association: ECMA-55 Minimal BASIC standard
+(withdrawn), January 1978, see
 \<[https://ecma-international.org/publications-and-standards/standards/ecma-55/](https://ecma-international.org/publications-and-standards/standards/ecma-55/)\>.
 
 ### Minimal BASIC Demo Programs
 
-ECMA-55 Minimal BASIC Demo Programs, Retro-BASIC, see
+Retro-BASIC: ECMA-55 Minimal BASIC Demo Programs, see
 \<[http://source.retro-basic.net/ecma55.demo](http://source.retro-basic.net/ecma55.demo)\>.
 
 ### Minimal BASIC Test Programs
 
-ECMA-55 Minimal BASIC Test Programs, Retro-BASIC, see
+Retro-BASIC: ECMA-55 Minimal BASIC Test Programs, see
 \<[http://source.retro-basic.net/ecma55.test](http://source.retro-basic.net/ecma55.test)\>.
 
 ### Retro-Frame Common Documentation
 
-Retro-Frame Common Documentation, Retro-Frame, see
+Retro-Frame: Retro-Frame Common Documentation, see
 \<[http://source.retro-frame.net/common](http://source.retro-frame.net/common)\>.

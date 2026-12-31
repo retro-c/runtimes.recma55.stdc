@@ -101,9 +101,9 @@ workspace file `/build/Visual Studio 6/recma55.dsw`.
 
 If you have the Borland Turbo C compiler installed, make sure that `TCC.EXE`
 and `TLINK.EXE` are located in the same directory, that all include files are
-located in the sub-directory `INCLUDE`, that all library files are located in
-the sub-directory `LIB` and that the startup code file C0H.OBJ is located
-either in the directory itself or the sub-directory `LIB` (this should always
+located in the sub-directory `INCLUDE/`, that all library files are located in
+the sub-directory `LIB/` and that the startup code file C0H.OBJ is located
+either in the directory itself or the sub-directory `LIB/` (this should always
 be given after installation).
 
 Change to the directory `/build/TC/` and run the batch file `BUILD.BAT` passing
@@ -186,7 +186,7 @@ instead).
 
 ### Security level *LOW*
 
-By command line option (see section 4), the security level can be may to *LOW*.
+By command line option (see section 4), the security level may be set to *LOW*.
 
 In this case, all functions and statements according to the ECMA-55 Minimal
 BASIC standard are executed but you should be aware of the following potential
